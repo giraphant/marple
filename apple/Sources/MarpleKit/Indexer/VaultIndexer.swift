@@ -36,7 +36,7 @@ public final class VaultIndexer: @unchecked Sendable {
     /// Workspace root (e.g. the repo checkout containing `vault/` and `sources/`).
     private let workspaceRoot: String
 
-    /// Path of the live index DB: `<workspaceRoot>/.marple/index.sqlite`.
+    /// Path of the live index DB.
     private let indexDBPath: String
 
     /// Path of the vault directory: `<workspaceRoot>/vault`.
@@ -59,8 +59,7 @@ public final class VaultIndexer: @unchecked Sendable {
     /// `reconcile`.  Mirrors `static INDEX_WRITE_LOCK: Mutex<()>` in indexer.rs.
     private let writeLock = NSLock()
 
-    /// Directory containing the index DB — the parent of `indexDBPath`. On macOS
-    /// this is `<workspaceRoot>/.marple`; on iOS it is the app's private container.
+    /// Directory containing the index DB and its temporary rebuild files.
     private var indexDBDir: String { (indexDBPath as NSString).deletingLastPathComponent }
 
     // MARK: - init

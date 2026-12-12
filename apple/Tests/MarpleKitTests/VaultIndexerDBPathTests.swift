@@ -3,6 +3,27 @@ import Foundation
 @testable import MarpleKit
 
 @Suite struct VaultIndexerDBPathTests {
+    @Test func localStorageIsPerWorkspaceAndFollowsAliases() async throws {
+        let fm = FileManager.default
+        let base = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let root = base.appendingPathComponent("bts")
+        let alias = base.appendingPathComponent("alias")
+        try fm.createDirectory(at: root.appendingPathComponent("vault"), withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: base) }
+        try fm.createSymbolicLink(at: alias, withDestinationURL: root)
+        let storage = WorkspaceStorage(workspaceRoot: root.path)
+        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #expect(storage.directory.deletingLastPathComponent().path == support.path + "/Marple/Workspaces")
+        #expect(WorkspaceStorage(workspaceRoot: alias.path).directory == storage.directory)
+        #expect(WorkspaceStorage(workspaceRoot: base.path + "/other/bts").directory != storage.directory)
+        defer { try? fm.removeItem(at: storage.directory) }
+        _ = try VaultIndexer(workspaceRoot: root.path, indexDBPath: storage.indexPath).buildFull()
+        _ = try await TermIndex(workspaceRoot: root.path, databasePath: storage.termsPath).refresh()
+        #expect(fm.fileExists(atPath: storage.indexPath))
+        #expect(fm.fileExists(atPath: storage.termsPath))
+        #expect(!fm.fileExists(atPath: root.path + "/.marple"))
+    }
+
     @Test func indexerWritesToOverridePathNotWorkspace() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("marple-idx-\(UUID().uuidString)")

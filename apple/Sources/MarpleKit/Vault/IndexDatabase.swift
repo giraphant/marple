@@ -2,7 +2,7 @@ import Foundation
 import Darwin
 import GRDB
 
-/// Read-only view of the SQLite index (`<workspaceRoot>/.marple/index.sqlite`)
+/// Read-only view of the SQLite index
 /// that the background indexer maintains. Opens read-only with a busy timeout so
 /// reads never collide with the indexer's WAL writes. Best-effort: a missing file
 /// or table yields empty results rather than throwing, so the app degrades to
@@ -13,7 +13,7 @@ import GRDB
 /// to the -shm file and warm its page cache). Subsequent reads through the
 /// cached queue see the warm cache and finish in tens of milliseconds.
 ///
-/// QUA-104: `loadEntries` consults a sibling `.marple/entries.cache` (a binary
+/// QUA-104: `loadEntries` consults a sibling `entries.cache` (a binary
 /// plist snapshot of [Entry]) before running the 17-col × 15k-row SELECT.
 /// A monotonic `meta.entries_revision` counter in SQLite arbitrates freshness:
 /// match → cache hit, mismatch → SQL path + async cache rewrite. The cache is
@@ -46,7 +46,6 @@ public final class IndexDatabase: @unchecked Sendable {
 
     /// Sidecar binary plist of `[Entry]`, kept in sync with `entries_revision`.
     private var entriesCachePath: String {
-        // .marple/index.sqlite → .marple/entries.cache
         (indexDBPath as NSString).deletingLastPathComponent + "/entries.cache"
     }
 

@@ -30,12 +30,13 @@ let cmd = args[1]
 let workspaceArg = args[2]
 
 let (workspaceRoot, _) = try resolveWorkspace(pickedPath: workspaceArg)
-let marpleDir = URL(fileURLWithPath: workspaceRoot).appendingPathComponent(".marple")
-let indexPath = marpleDir.appendingPathComponent("index.sqlite").path
+let storage = WorkspaceStorage(workspaceRoot: workspaceRoot)
+let marpleDir = storage.directory
+let indexPath = storage.indexPath
 
 // `bench` runs before loadEntries so it can build a fresh index from scratch.
 if cmd == "bench" {
-    let indexer = VaultIndexer(workspaceRoot: workspaceRoot)
+    let indexer = VaultIndexer(workspaceRoot: workspaceRoot, indexDBPath: indexPath)
     print("# QUA-102 bench on \(workspaceRoot)")
 
     // 1. Force a full rebuild (delete any existing index first so we measure

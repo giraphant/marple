@@ -12,8 +12,8 @@ final class TermIndexController {
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var pendingRebuild = false
 
-    init(workspaceRoot: String) {
-        index = TermIndex(workspaceRoot: workspaceRoot)
+    init(workspaceRoot: String, databasePath: String? = nil) {
+        index = TermIndex(workspaceRoot: workspaceRoot, databasePath: databasePath)
     }
 
     func scheduleRefresh() {

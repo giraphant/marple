@@ -35,7 +35,8 @@ final class AppState: ObservableObject {
     func boot(paths: VaultPaths) {
         guard library == nil, !booting else { return }
         booting = true; bootError = nil
-        let indexer = VaultIndexer(workspaceRoot: paths.workspaceRoot)
+        let storage = WorkspaceStorage(workspaceRoot: paths.workspaceRoot)
+        let indexer = VaultIndexer(workspaceRoot: paths.workspaceRoot, indexDBPath: storage.indexPath)
         self.indexer = indexer
         // QUA-105: publish the model BEFORE running reconcile / loadIndex.
         // Previously both ran behind `await` so the window sat on a spinner
@@ -45,12 +46,12 @@ final class AppState: ObservableObject {
         // path runs as a background Task that flips bootstrap when the first
         // snapshot lands. Mirrors how Mail/Notes/NetNewsWire feel instant.
         let canSkip = indexer.canSkipFullBuild()
-        let index = IndexDatabase(indexDBPath: paths.workspaceRoot + "/.marple/index.sqlite")
+        let index = IndexDatabase(indexDBPath: storage.indexPath)
         let client = LocalVaultClient(workspaceRoot: paths.workspaceRoot, index: index)
         // 深度 (semantic) mode: wire the MLX backend only when both the vector
         // index and MLX Metal kernels are present. Missing kernels hard-crash MLX
         // below Swift's do/catch, so fail closed and let the palette disable 深度.
-        let marpleDir = URL(fileURLWithPath: paths.workspaceRoot).appendingPathComponent(".marple")
+        let marpleDir = storage.directory
         let semanticRuntimeAvailable = Self.semanticRuntimeAvailable()
         let semanticIndexAvailable = Self.semanticIndexAvailable(marpleDir: marpleDir)
         let semantic: (any SemanticBackend)? = semanticRuntimeAvailable && semanticIndexAvailable
@@ -60,7 +61,7 @@ final class AppState: ObservableObject {
                         workspaceRoot: paths.workspaceRoot)
         self.library = m
         m.cliIndexer = indexer
-        m.termIndexController = TermIndexController(workspaceRoot: paths.workspaceRoot)
+        m.termIndexController = TermIndexController(workspaceRoot: paths.workspaceRoot, databasePath: storage.termsPath)
         if semanticRuntimeAvailable {
             let semanticIndexController = SemanticIndexRefreshController(
                 workspaceRoot: paths.workspaceRoot,

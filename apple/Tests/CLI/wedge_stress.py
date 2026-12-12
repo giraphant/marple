@@ -6,6 +6,7 @@ persistent CLI failure (3), process exit (4), and incomplete indexing (5).
 Samples and raw per-command measurements are retained, including passing runs.
 """
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -128,9 +129,12 @@ def main():
             number += 1
             stop.wait(.08)
 
+    key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:24]
+    storage = user / 'Library/Application Support/Marple/Workspaces' / f'{root.name[:48]}-{key}'
+
     def count_entries():
         try:
-            db = sqlite3.connect(f'file:{root}/.marple/index.sqlite?mode=ro', uri=True, timeout=1)
+            db = sqlite3.connect((storage / 'index.sqlite').as_uri() + '?mode=ro', uri=True, timeout=1)
             with db:
                 count = db.execute('SELECT count(*) FROM entries').fetchone()[0]
             db.close()

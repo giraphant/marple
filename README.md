@@ -121,9 +121,19 @@ protection.
 successful ping with a timed-out `tabs list` identifies an unavailable model
 request path, rather than proving the UI/indexer healthy.
 
+## Local indexes
+
+The Mac app and `semantic-tool` store SQLite databases, the entry cache and
+semantic vectors under `~/Library/Application Support/Marple/Workspaces/`.
+Each workspace gets a directory keyed by its resolved absolute path. Moving
+a workspace or opening it on another Mac starts a fresh index. Rebuild semantic
+vectors separately if needed. Old indexes under `.marple` are left untouched.
+Keep `.marple/archive-collections.lock` and `.marple/collection-operations/`
+in place for coordination with Quasi.
+
 ## Terminology index
 
-Marple builds `.marple/terms.sqlite` in each vault workspace in the background
+Marple builds `terms.sqlite` in each workspace's local index directory in the background
 and updates it when Markdown documents change. Settings → Index → Terminology
 Index shows term, correspondence and source counts, with refresh and rebuild
 actions. Rebuilding the ordinary or vector index does not replace this file.
