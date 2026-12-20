@@ -1,5 +1,7 @@
 # marple
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 > I like to pass unnoticed, which is why I hope that I am not deprived of old age. I aspire to Miss Marple's persona: to be exactly as I am, decrepit nature yet supernature in one, equally alert on the damp ground and in the turbulent air. ——Gillian Rose
 
 A native macOS reader/browser over the qua vault — typed-object sidebar,
@@ -194,3 +196,7 @@ Archive membership can be managed through physical directories marked by `collec
 Use mixed Archive/collection rows, selection context menus and drag-to-group, or `marple-cli collections list/create/rename/move/status`.
 See [the collection contract and CLI examples](docs/archive-collections.md) for dry runs,
 reference updates, concurrency and recovery. These are independent of sidebar folders.
+
+## License
+
+[MITNC-1.0](LICENSE) (based on [the-shop/mitnc](https://github.com/the-shop/mitnc)) — source-available MIT-style terms excluding Anthropic, PBC.

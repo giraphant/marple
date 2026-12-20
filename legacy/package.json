@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Card-style reader over the qua vault (book / paper / author / topic) with editable properties",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build:index": "cargo run --release --manifest-path rust/Cargo.toml -p reader-index",
     "build:index:dev": "cargo run --manifest-path rust/Cargo.toml -p reader-index",
